@@ -20,7 +20,8 @@ description: Turn co-author comments on a Google Doc into a point-by-point respo
 
 - `pandoc` が PATH にあること (docx の変更履歴とコメントは pandoc が書く)
 - Python 3 (標準ライブラリのみ。追加パッケージ不要)
-- `rclone` + `gdrive:` リモート (Google Doc の取得/アップロードに使う)
+- `rclone` + `gdrive:` リモート (Google Doc の取得/アップロードに使う)。アップロード先は
+  案件フォルダの ID で指す (「0. アップロード手順」の「置き場のフォルダ ID」)
 - コンソールは cp932 なので、Python を実行する前に一度 `$env:PYTHONUTF8="1"` を設定する
 
 ## フォルダ構成 (`projects/<name>/` 配下)
@@ -83,12 +84,13 @@ Copy-Item $p/output/v2/draft_v2_tracked.docx $p/output/v2/draft_v2_tracked_1a2b3
 python skills/tracked_revision/scripts/versions_ledger.py check `
   --ledger $p/versions/versions.md --docx $p/output/v2/draft_v2_tracked_1a2b3c4d.docx
 
-# 5. アップロード
-rclone copy $p/output/v2/draft_v2_tracked_1a2b3c4d.docx gdrive:writing_with_AI/<name>/ `
-  --drive-import-formats docx
+# 5. アップロード (置き場は案件フォルダの ID で指す。下の「置き場のフォルダ ID」参照)
+$folder = "<案件フォルダの ID>"
+rclone copy $p/output/v2/draft_v2_tracked_1a2b3c4d.docx gdrive: `
+  --drive-root-folder-id $folder --drive-import-formats docx
 
 # 6. 新しい Doc の ID を読む
-rclone lsjson gdrive:writing_with_AI/<name>/ | Select-String "draft_v2_tracked_1a2b3c4d"
+rclone lsjson gdrive: --drive-root-folder-id $folder | Select-String "draft_v2_tracked_1a2b3c4d"
 
 # 7. 台帳に記録する (exit 3 = doc_id が重複 = 既存 Doc を上書きした徴候。Drive を確認する)
 python skills/tracked_revision/scripts/versions_ledger.py record `
@@ -102,6 +104,25 @@ python skills/tracked_revision/scripts/versions_ledger.py record `
 Google Doc が**同じファイル ID のまま**上書きされる。共著者が付けたコメントスレッドは
 docx の内容から作り直されるため、アップロード後に Google Docs 上で追加されたコメントが
 消える。ファイル名にハッシュを埋めれば別ファイルとして扱われ、事故が起きない。
+
+### 置き場のフォルダ ID (アップロードの前に必ず決める)
+
+アップロード先は `gdrive:<パス>` で書かず、**案件ごとのフォルダ ID** を
+`--drive-root-folder-id` で渡す。既定の置き場は持たない。
+
+- 置き場は、原稿を共有してくれた共著者のフォルダ、または著者が指定したフォルダ。
+  決めたら `$p/versions/versions.md` の冒頭などに ID を書いておき、v2 以降も同じ ID を使う
+- ID の引き方: フォルダの URL (`https://drive.google.com/drive/folders/<ID>`) の末尾。
+  URL が無ければ名前で探す:
+  `rclone backend query gdrive: "name contains '<語>' and mimeType = 'application/vnd.google-apps.folder' and trashed = false" --drive-root-folder-id root`。
+  Google ドライブ (パソコン版) のパスから引く道具 (作者の環境では
+  `python ~/.claude/scripts/drive_path.py <URL>`) があればそれでもよい
+- **ID が決まらないときはアップロードしない**。どのフォルダに置くかを著者に聞く
+- 注意: rclone の設定で `root_folder_id` を指定していると、`gdrive:<パス>` はそのフォルダの
+  下を指す。既定のパスで置くと、無関係なフォルダの中に新しいフォルダができて入ってしまう
+- 置き場を間違えても rclone の `move` で直さない。Drive の中の移動は rclone だと複製 + 削除に
+  なり、ファイル ID (URL) が変わる。Google ネイティブの文書は移動に失敗しても元がゴミ箱に入る。
+  移動は Drive の画面か API (親フォルダの付け替え) で行う
 
 **`--md` には必ずレンダリング元の素の `$p/draft.md` を渡す**。`*_tracked.md` (差分マーク付き)
 を渡さない — `record` はここから次回比較用のスナップショット (`$p/versions/draft.vN.md`) を作る。

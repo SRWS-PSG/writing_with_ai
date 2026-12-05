@@ -20,8 +20,11 @@ description: Render a Markdown manuscript to Word (docx) with pandoc and upload 
   指定がなければユーザーに確認する。`demo/draft.md` はワークショップ練習用。
 - **任意**: `refs.bib` と CSL ファイル。入力と同じフォルダ (または
   `demo/styles/`) にあれば `--citeproc` 付きでレンダリングする。
-- **任意**: アップロード先フォルダ (デフォルト:
-  `gdrive:writing_with_AI/<プロジェクト名>/`)。
+- **必須**: アップロード先の**案件フォルダの ID** (既定の置き場は無い)。原稿を共有して
+  くれた共著者のフォルダ、または著者が指定したフォルダ。決め方と ID の引き方は
+  `tracked_revision` Skill の「置き場のフォルダ ID」。**ID が決まらないときはアップロード
+  せず著者に聞く**。`gdrive:<パス>` で置かない (rclone の `root_folder_id` を設定した
+  環境では、無関係なフォルダの下に入る)。
 
 ## 実行手順
 
@@ -71,9 +74,10 @@ description: Render a Markdown manuscript to Word (docx) with pandoc and upload 
    Copy-Item $p/output/<docname>.docx $p/output/<docname>_<hash>.docx
    python skills/tracked_revision/scripts/versions_ledger.py check `
      --ledger $p/versions/versions.md --docx $p/output/<docname>_<hash>.docx
-   rclone copy $p/output/<docname>_<hash>.docx gdrive:writing_with_AI/<subfolder>/ `
-     --drive-import-formats docx
-   rclone lsjson gdrive:writing_with_AI/<subfolder>/<docname>_<hash>.docx
+   $folder = "<案件フォルダの ID>"
+   rclone copy $p/output/<docname>_<hash>.docx gdrive: `
+     --drive-root-folder-id $folder --drive-import-formats docx
+   rclone lsjson gdrive: --drive-root-folder-id $folder | Select-String "<docname>_<hash>"
    python skills/tracked_revision/scripts/versions_ledger.py record `
      --ledger $p/versions/versions.md --version v1 `
      --md $p/<input>.md --docx $p/output/<docname>_<hash>.docx --doc-id <FILE_ID>

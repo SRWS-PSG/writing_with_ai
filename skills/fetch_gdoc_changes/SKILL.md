@@ -28,12 +28,16 @@ rclone backend copyid gdrive: \
   --drive-export-formats docx
 ```
 
-または、Drive 内のパスがわかっているなら:
+ファイル ID が分からず、入っているフォルダの ID が分かるなら、フォルダ ID を起点にする:
 
 ```bash
-rclone copy "gdrive:path/to/doc" /c/tmp/gdoc_changes/ \
-  --drive-export-formats docx
+rclone copy gdrive: /c/tmp/gdoc_changes/ \
+  --drive-root-folder-id <FOLDER_ID> --max-depth 1 \
+  --drive-export-formats docx --include "<docname>.docx"
 ```
+
+`gdrive:path/to/doc` のようなパス指定は使わない。rclone の設定で `root_folder_id` を
+指定していると、パスはマイドライブの直下でなくそのフォルダの下を指す。
 
 エクスポートされた `<docname>.docx` には、開いている suggestion がトラック変更として、コメントも併せて含まれる。
 
