@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "orcid": {
+      "command": "node",
+      "args": [
+        "-e",
+        "const{spawn}=require('child_process');const p='@cyanheads/orcid-mcp-server@latest';const a=+process.versions.node.split('.')[0]>=24?['-y',p]:['-y','-p','node@24','-p',p,'orcid-mcp-server'];spawn('npx',a,{stdio:'inherit',shell:process.platform==='win32'}).on('exit',c=>process.exit(c??1))"
+      ]
+    }
+  }
+}
