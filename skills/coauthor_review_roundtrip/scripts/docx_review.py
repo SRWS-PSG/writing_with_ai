@@ -616,6 +616,25 @@ def cmd_add(a):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     items, bad = [], []
     for n, r in enumerate(rows, 1):
+        if "reply_to" in r:
+            to = r["reply_to"]
+            who, head = to.get("author", ""), to.get("starts_with", "").strip()
+            hits = [c for c in d.comments.values() if who and head and c["author"] == who
+                    and c["text"].strip().startswith(head)]
+            why = ("reply_to の author と starts_with、comment が必要 (anchor と edit は不可)"
+                   if not (who and head and r.get("comment")) or "anchor" in r or "edit" in r
+                   else "返信先が見つからない" if not hits
+                   else f"返信先が {len(hits)} 件ある。starts_with を長くする" if len(hits) > 1
+                   else "返信先が本文の範囲に付いていない" if not {"start", "end"} <= hits[0].keys()
+                   else "")
+            if why:
+                bad.append((n, head, why))
+                continue
+            c = hits[0]                # Word のスレッドは 1 段なので、根元のコメントに付ける
+            root = d.comments[c["parent"]] if c["parent"] else c
+            items.append(Item(c["start"], c["end"], r.get("author", a.author), now,
+                              r["comment"], None, root["id"]))
+            continue
         if not r.get("anchor") or not (r.get("comment") or "edit" in r):
             bad.append((n, r.get("anchor", ""), "anchor と、comment か edit が必要"))
             continue

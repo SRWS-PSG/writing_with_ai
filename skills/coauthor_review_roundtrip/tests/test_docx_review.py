@@ -164,6 +164,30 @@ class AddTest(Base):
         self.assertEqual(code, 0, log)
         self.assertIn("重なる", log)
 
+    def test_reply_to_existing_comment(self):
+        make(self.src, [note(1, note(2, r("Alpha"))) + r(" beta.")],
+             [(1, "SY", "これでよいですか", "0000000A"), (2, "YK", "確認中", "0000000B")],
+             [("0000000B", "0000000A")])
+        for start in ("これで", "確認"):        # 返信への返信も、根元のスレッドに付く
+            self.out.unlink(missing_ok=True)
+            who = "SY" if start == "これで" else "YK"
+            code, log = self.add([{"reply_to": {"author": who, "starts_with": start},
+                                   "comment": "よいです"}])
+            self.assertEqual(code, 0, log)
+            d = dr.Docx(self.out)
+            new = next(c for c in d.comments.values() if c["text"] == "よいです")
+            self.assertEqual((new["parent"], d.anchor(new)), ("1", "Alpha"))
+            self.assertEqual(len(d.comments), 3)
+
+    def test_reply_target_must_be_unique(self):
+        make(self.src, [note(1, r("Alpha")) + note(2, r(" beta"))],
+             [(1, "SY", "質問A", "0000000A"), (2, "SY", "質問B", "0000000B")])
+        for to in ({"author": "SY", "starts_with": "質問"}, {"author": "SY", "starts_with": "無い"},
+                   {"author": "SY", "starts_with": ""}):
+            code, _ = self.add([{"reply_to": to, "comment": "x"}])
+            self.assertEqual(code, 2)
+            self.assertFalse(self.out.exists())
+
     def test_refuses_to_overwrite_source(self):
         make(self.src, [r("x")])
         self.out = self.src

@@ -41,6 +41,9 @@ description: 共同研究者から届いた原稿 (Word / Google ドキュメン
 `projects/<name>/review/<日付>/` に、受け取ったファイルを `original.docx` として保存する。
 どれが最新版か迷う候補があるときは、依頼者に確かめる。
 
+既存のコメントに「【Claude下読み】」があれば、別の Claude が作業しているかもしれない。
+始める前に依頼者に確かめる。1 つの原稿に同時に書くのは 1 人だけにする。
+
 ### 2. 下読みして、コメントを入れる
 
 本文、既存のコメント、変更履歴を読み、`comments.json` を作る。
@@ -49,12 +52,15 @@ description: 共同研究者から届いた原稿 (Word / Google ドキュメン
 [
   {"anchor": "The risk were high", "comment": "【Claude下読み】主語と動詞が合っていません。"},
   {"anchor": "clear difference", "edit": "difference", "context": "We found a clear difference",
-   "comment": "【Claude下読み】clear は結果の強さを言い過ぎています。"}
+   "comment": "【Claude下読み】clear は結果の強さを言い過ぎています。"},
+  {"reply_to": {"author": "相手の表示名", "starts_with": "コメントの書き出し"},
+   "comment": "【Claude下読み】返信の案です。"}
 ]
 ```
 
 - `anchor` は本文にそのまま出てくる語句。複数箇所にあるときは、前後を含む `context` で絞る。
 - `edit` を付けると、変更履歴つきの差し替え案になる。明らかな誤りや短い言い換えに限る。
+- 相手や依頼者の質問に答えるときは、`reply_to` で既存のコメントに返信する。
 - コメントは、何が問題か、なぜか、どう直すかの順に書く。
 - 下読みの観点は `argument_logic_review` や `peer_review_simulator` を使ってよい。
 
