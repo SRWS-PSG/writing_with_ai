@@ -60,6 +60,16 @@ Skill、単純な新規アップロードだけなら `render_and_upload` Skill 
   対応表が無いまま直すと、どのコメントにどう応えたかが誰にも分からなくなる
 - 英文の改稿は `skills/case_report_workflow/style_discipline.md` に従う
 
+## 共同研究者の原稿を下読みして返すとき
+
+他の人が書いた原稿を受け取り、コメントを付けて返すときは `coauthor_review_roundtrip` Skill
+(`skills/coauthor_review_roundtrip/SKILL.md`) を起点にする。自分の原稿に付いたコメントへ
+対応する `tracked_revision` とは役割が逆。
+
+- **受け取った元ファイルは変更しない**。確認は Drive に置いた写しで行う
+- **Google ドキュメントの画面で保存した docx を、そのまま相手に返さない**。Zotero などの
+  引用フィールドが消える。`docx_review.py transfer` で元ファイルへコメントを移して返す
+
 ## 字数・分量の予算管理 (総枠制の媒体で書くとき)
 
 依頼原稿・総説など「図表換算・文献欄込みで総字数◯字」型の媒体では、次を守る (手順の詳細は `skills/submission_guidelines_check/SKILL.md` の 2a 節)。

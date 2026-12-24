@@ -235,6 +235,17 @@ review/v1/report.md を読んで対応表 (response_table.md) を作って。
 
 > Skill: [skills/tracked_revision/](skills/tracked_revision/)
 
+### 13. 共同研究者の原稿を下読みして、相手の形式で返す
+
+```text
+（原稿のファイルか URL）を coauthor_review_roundtrip Skill で下読みして。
+先にコメントを入れて、私が確認するファイルを Drive に置いて。
+```
+
+確認が済んだら「返して」と頼む。相手の元ファイルにコメントを移すので、引用のリンクが残る。
+
+> Skill: [skills/coauthor_review_roundtrip/](skills/coauthor_review_roundtrip/)
+
 ---
 
 ## フォルダ構成
@@ -287,7 +298,8 @@ review/v1/report.md を読んで対応表 (response_table.md) を作って。
     ├── humanizer_academic/          # AI 文体の除去 (プロンプト集 7)
     ├── render_and_upload/           # Markdown → docx → Google Docs (プロンプト集 10)
     ├── fetch_gdoc_changes/          # Google Docs の suggestion / コメント取り込み (プロンプト集 11)
-    └── tracked_revision/            # コメント対応表 → 修正 → 変更履歴+返答入り v2 (プロンプト集 12)
+    ├── tracked_revision/            # コメント対応表 → 修正 → 変更履歴+返答入り v2 (プロンプト集 12)
+    └── coauthor_review_roundtrip/   # 共同研究者の原稿を下読み → 確認 → 元ファイルにコメントを移して返却 (プロンプト集 13)
 ```
 
 各 Skill の詳細は `skills/<name>/SKILL.md` を参照。多くの Skill は `tests/` に回帰用フィクスチャを持つ。症例報告をゼロから書くときは `case_report_workflow`、既発表論文への批評レターは `letter_to_editor` が起点 (CLAUDE.md 参照)。
