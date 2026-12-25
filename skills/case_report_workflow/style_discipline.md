@@ -121,6 +121,21 @@ These terms are banned in case-report prose. Replace as below.
 - Cite the source for every claim that is not a direct case observation
   or a generic statement of fact.
 
+## R9. Keep parentheses from carrying the argument
+
+Parentheses interrupt the sentence, so use them only for what the reader can
+skip.
+
+- Keep in parentheses: `n (%)`, 95 % CI, a definition at first use, one
+  citation or table pointer.
+- Put in the sentence: analysis status (post hoc, exploratory), names of
+  exceptions, before-and-after values, reasons.
+- Do not put a parenthesis between the subject and its verb, and do not mix two
+  kinds of information in one parenthesis.
+- Put table and figure pointers together at the end of the sentence. Leave out
+  numbers that a table already shows unless the sentence needs them.
+- Never drop information just to remove a parenthesis.
+
 ---
 
 ## Self-check before returning a draft
@@ -137,6 +152,7 @@ Before emitting `draft.md` at Step 9 (or after Step 11 revision):
 5. Active voice used for every "we did X" / "the team did Y" /
    "the family chose Z" sentence.
 6. Topic sentence first in every paragraph.
+7. Parentheses: any paragraph with more than five gets checked against R9.
 
 If any check fails, fix the violations before declaring the step
 complete. If a violation is genuinely unavoidable (e.g., a long

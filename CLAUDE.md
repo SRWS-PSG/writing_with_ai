@@ -39,7 +39,7 @@ AI 文章検出器 DetectorScope の結果 (特徴と該当語の一覧) を手�
 
 英文スタイル層 (文レベル) とは別に、**文章を書いたあとに段落・論理構造を評価して直す層**がある。文体の良し悪しではなく「主張が 1 つに絞れているか、各段落の topic sentence と論理アーク、段落間の進行 (反復していないか)、段落順序」を見る。
 
-- **`argument_logic_review` Skill** — 任意のプローズ (レター / 原稿 / abstract / Discussion / グラント) を対象に、ロジック欠陥 taxonomy (L1–L10) で診断し、構造だけを直した新規ファイル `<元ファイル>.logic.md` を出力する。元ファイルは read-only・上書きしない。「ロジックを評価して」「段落構成をチェック」「パラグラフライティングを見て」系はこちら。
+- **`argument_logic_review` Skill** — 任意のプローズ (レター / 原稿 / abstract / Discussion / グラント) を対象に、ロジック欠陥 taxonomy (L1–L13) で診断し、構造だけを直した新規ファイル `<元ファイル>.logic.md` を出力する。元ファイルは read-only・上書きしない。「ロジックを評価して」「段落構成をチェック」「パラグラフライティングを見て」系はこちら。
 - 棲み分け: 文体 (em-dash・語数・禁止語) は触らない → `proofread-manuscript`。AI 文体痕跡 → `humanizer_academic`。科学的妥当性・公正性・spin → `peer_review_simulator` / `letter_review_simulator`。このスキルは**並べ替え・統合・分割と既存文の最小修正のみ**で、内容・引用を新規創作しない。
 - 順序の目安: ドラフト → **`argument_logic_review` (構造)** → `proofread-manuscript` (文体) → 内容/公正性レビュー。
 

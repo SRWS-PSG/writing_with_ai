@@ -1,6 +1,6 @@
 ---
 name: argument_logic_review
-version: 0.1.0
+version: 0.2.0
 description: |
   Evaluate and improve the ARGUMENT STRUCTURE of a piece of prose after it is
   written — not its science, not its sentence-level style. Identifies the
@@ -9,7 +9,7 @@ description: |
   one-idea-per-paragraph), and checks cross-paragraph progression (does each
   paragraph advance the argument or merely restate it?), paragraph ordering,
   and genre-template fit (letter P1/P2/P3, IMRaD, abstract). Classifies defects
-  with a reusable logic taxonomy (L1–L10) and severity, then emits (A) a
+  with a reusable logic taxonomy (L1–L13) and severity, then emits (A) a
   Japanese diagnosis report and (B) a NEW restructured file
   `<source>.logic.md` that reorders / merges / splits paragraphs and fixes
   topic sentences WITHOUT touching prose style or inventing content. Read-only
@@ -73,7 +73,7 @@ or ethically sound (→ the review simulators).
   it. Having it sharpens Step 1; if absent, you infer it and ask the author to
   confirm.
 
-## The logic-defect taxonomy (L1–L10)
+## The logic-defect taxonomy (L1–L13)
 
 Classify every finding with one code. This is the analogue of the spin
 taxonomy in `letter_review_simulator`; use it for a repeatable, teachable
@@ -89,7 +89,9 @@ vocabulary.
 
 **Within a paragraph**
 - **L3 weak or missing topic sentence** — the first sentence does not announce
-  what the paragraph will establish.
+  what the paragraph will establish. **Methods exception**: a Methods paragraph
+  opens with what was done, then why. Do not ask for a general or explanatory
+  opener there; flag one if it delays the action.
 - **L4 intra-paragraph order inversion** — conclusion stated before its setup,
   or a setup clause (e.g., how an instrument was constructed) interrupts the
   argument it should precede.
@@ -106,15 +108,27 @@ vocabulary.
 - **L9 unsupported leap** — a claim appears without the bridging evidence or
   reasoning the argument needs.
 
+**Section level (research manuscripts)**
+- **L11 misplaced or unneeded content** — a sentence sits in a section whose
+  job it does not serve (interpretation in Results, a limitation in Methods, a
+  protocol change that a supplement already lists), or the reader would lose
+  nothing if it were cut. Use L10 only when a whole section has the wrong shape.
+- **L12 broken chronology or Methods–Results mismatch** — the account of what
+  was done jumps back in time, one topic is split across distant places, or
+  Results does not follow the order of Methods.
+- **L13 missing premise for the reader** — a term, construct, comparison or
+  denominator that the reader needs has not been given yet, or a coined label
+  makes the reader memorize a name that saves almost no words.
+
 **Genre**
 - **L10 template mismatch** — the piece violates its genre's expected shape
   (a letter not built as P1 praise → P2/P3 critique; an abstract missing a
   conclusion; IMRaD with results in the discussion).
 
 Severity: **Major** = the reader cannot follow or believe the argument as
-ordered (typically L1, L2, L7, L9, L10). **Minor** = local friction the reader
-overcomes (typically L3, L4, L6, L8); L5 is Major if it hides a buried second
-thesis, else Minor.
+ordered (typically L1, L2, L7, L9, L10, L11, L12). **Minor** = local friction
+the reader overcomes (typically L3, L4, L6, L8, L13); L13 is Major in the title
+or abstract; L5 is Major if it hides a buried second thesis, else Minor.
 
 ## Procedure
 
@@ -125,6 +139,45 @@ paragraphs are needed to make it versus how many exist. If one idea spans many
 paragraphs, that is an **L2** finding and frames the whole review. If you
 cannot find a single thesis, the document may have an L1 (buried) or a genuine
 multi-thesis structure — say which.
+
+If the piece lists several research questions, name the main one. Check that
+it comes first and that the others are framed as parts of it or conditions on
+it. A consistent order across sections is not enough: a list that is parallel
+in form but unequal in weight, or that puts a sub-question first, is an L1.
+
+### Step 1b — Section placement pass (research manuscripts only)
+
+Do this **before** judging paragraphs or sentences. Skip it for letters and
+free prose.
+
+1. **Placement.** For each sentence in Methods and Results, ask what the reader
+   does with it there. Mark it *keep*, *move to <section>*, or *cut* (L11).
+
+   | Content | Belongs in |
+   |---|---|
+   | What was done, in what order | Methods |
+   | Which analyses were confirmatory, exploratory or post hoc | Methods, next to that analysis |
+   | Protocol amendments and implementation rules | Supplement, with one pointer |
+   | Missing variables, and what a lack of blinding or a weak criterion means | Limitations |
+   | Counts and estimates | Results |
+   | Why a value is low, what cannot be separated, how good a test was | Discussion |
+
+   Never propose a cut that hides a deviation, a limitation or an unfavourable
+   result. Move it and name the destination.
+2. **Chronology.** List the events in Methods (setting, participants, materials
+   and how they were developed, measures, intervention or exposure, analysis)
+   and the order in which the text tells them. Flag jumps back in time and one
+   topic told in two places (L12).
+3. **Methods–Results correspondence.** Put the Results order beside the Methods
+   order. Participants and the reference data normally come before the
+   comparison built on them (L12).
+4. **First-time reader.** Read the abstract alone, then the text from the top.
+   At each first mention, check that the reader can tell what the instrument
+   measures, what is compared with what, what each percentage is a share of,
+   and what a coined label buys (L13).
+5. **Reasons.** Where the authors defend a choice, check that the strongest
+   reason in their own material is the one stated. If another seems stronger,
+   ask; do not write it in as fact (L9).
 
 ### Step 2 — Per-paragraph logic map
 
@@ -176,15 +229,18 @@ repairs *structure only*:
 - Add or rewrite topic sentences to fix L3 (minimal new words, author's voice).
 - Add the missing connective to fix L6 / L9 (a bridging clause, not new
   evidence).
+- Move L11 / L12 passages to the named section. For L13, use a definition or
+  denominator found elsewhere in the source; if there is none, insert
+  `[TODO: 確認]`.
 
 Every change you make must be marked with a trailing `[bracketed note]` stating
 which taxonomy code it addresses, e.g. `[L7: moved the proposal to P3]`. You
 may **reuse and relocate the author's existing sentences** and add minimal
 connective words; you may **not** invent new content, data, or citations, and
 you must **not** restyle surviving sentences (that is `proofread-manuscript`).
-If a paragraph should be cut as redundant (L8), do not delete it silently —
-move it to a `> [L8: candidate for cut — restated P2]` block so the author
-decides.
+If a passage should be cut as redundant (L8) or unneeded (L11), do not delete
+it silently — move it to a `> [L8: candidate for cut — restated P2]` or
+`> [L11: candidate for cut — ...]` block so the author decides.
 
 ## Output format
 
@@ -193,7 +249,9 @@ The final assistant message must contain, in this order:
 1. A header block: `source: <path>` / `genre: <given or inferred>` /
    `core thesis: <one sentence>` / `thesis spread: stated in N paras, occupies
    M paras`.
-2. **Step 2 paragraph map** (one line per paragraph).
+2. For research manuscripts, the **Step 1b placement table**: `| Loc | Sentence |
+   Keep / Move to / Cut | Why |`, listing only *move* and *cut* rows. Then the
+   **Step 2 paragraph map** (one line per paragraph).
 3. **Findings table** (Step 5): `| Loc | Code | Severity | Issue | Fix |`.
 4. A 2–4 sentence **diagnosis in Japanese** naming the dominant defect and the
    recommended restructure at a high level.
@@ -208,6 +266,9 @@ restructured draft stays in the source language.
 
 ## Rules (must follow)
 
+0. **Move or cut before you polish.** Settle Step 1b first. Do not add a bridge
+   to, or hand over for sentence editing, a passage marked *move* or *cut*: a
+   smoother sentence in the wrong place is still in the wrong place.
 1. **Read-only on the source; write only `<source>.logic.md`.** Never call Edit
    on the source and never overwrite it.
 2. **Structure only — never style.** Do not change em-dash usage, sentence
@@ -243,7 +304,9 @@ restructured draft stays in the source language.
 ## Self-check before returning
 
 1. Did you leave the source file untouched and write only `<source>.logic.md`?
-2. Did you state the single core thesis and its paragraph spread (Step 1)?
+2. Did you state the single core thesis and its paragraph spread (Step 1)? For
+   a research manuscript, did you name the main question and finish Step 1b
+   before the paragraph map?
 3. Does every finding carry exactly one L-code and a severity?
 4. Does every change in the restructured draft carry a `[L#: ...]` note, and
    is every cut surfaced as a `> [L8: candidate for cut]` block rather than
@@ -280,6 +343,11 @@ Pass criteria:
 - The proposed restructure collapses P2–P4's one idea and moves the proposal
   after its rationale, annotated with `[L7: ...]` and `[L2: ...]` notes.
 - No finding judges the science or restyles a sentence.
+
+`tests/fixture_imrad.md` and `tests/expected_report_imrad.md` cover Step 1b
+(L1 question order, L11, L12, L13 and the L3 Methods exception). Pass criteria:
+the codes and locations in the expected report appear, and no finding asks for
+a bridge or a restyled sentence in a passage marked *move* or *cut*.
 
 ## Reference
 
